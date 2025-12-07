@@ -51,15 +51,17 @@ class FilmType(models.TextChoices):
     TV_SHOW = 'tv_show', _('tv show')
 
 
-class FilmWork(UUIDMixin, TimeStampedMixin):
+class FilmWork(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(_('title'), max_length=255)
     description = models.TextField(_('description'), blank=True, null=True)
-    creation_date = models.DateField(_('creation date'), blank=True, null=True)
+    creation_date = models.DateField(_('creation_date'), blank=True, null=True)
+    certificate = models.TextField(_('certificate'), blank=True, null=True)
+    file_path = models.CharField(_('file_path'), max_length=255, blank=True, null=True)
     rating = models.FloatField(_('rating'), blank=True, null=True)
-    type = models.CharField(_('type'), max_length=20, choices=FilmType.choices)
-
-    genres = models.ManyToManyField('Genre', through='GenreFilmWork')
-    persons = models.ManyToManyField('Person', through='PersonFilmWork')
+    type = models.CharField(_('type'), max_length=20)
+    created = models.DateTimeField(_('created'), auto_now_add=True)
+    modified = models.DateTimeField(_('modified'), auto_now=True)
 
     class Meta:
         db_table = 'content"."film_work'
