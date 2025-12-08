@@ -1,5 +1,24 @@
-notepad .gitignore
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.pyc
-*.sqlite
+*.pyo
+*.pyd
+
+# Virtual environments
+movies_admin/.venv/
+venv/
+.env
+
+# SQLite db (local only)
+*.sqlite3
 db.sqlite
+sqlite_to_postgres/db.sqlite
+
+# PostgreSQL local data
+postgresql/
+
+# Django static (if generated locally)
+staticfiles/
+
+# pycache in all subdirectories
+**/__pycache__/
