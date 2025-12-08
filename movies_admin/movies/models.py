@@ -1,10 +1,11 @@
-from django.db import models
-
-# Create your models here.
 import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+
+# ---------------------------
+# МИКСИНЫ
+# ---------------------------
 
 class UUIDMixin(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -20,6 +21,10 @@ class TimeStampedMixin(models.Model):
     class Meta:
         abstract = True
 
+
+# ---------------------------
+# ОСНОВНЫЕ МОДЕЛИ
+# ---------------------------
 
 class Genre(UUIDMixin, TimeStampedMixin):
     name = models.CharField(_('name'), max_length=255)
@@ -51,17 +56,17 @@ class FilmType(models.TextChoices):
     TV_SHOW = 'tv_show', _('tv show')
 
 
-class FilmWork(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+class FilmWork(UUIDMixin, TimeStampedMixin):
     title = models.CharField(_('title'), max_length=255)
     description = models.TextField(_('description'), blank=True, null=True)
     creation_date = models.DateField(_('creation_date'), blank=True, null=True)
     certificate = models.TextField(_('certificate'), blank=True, null=True)
     file_path = models.CharField(_('file_path'), max_length=255, blank=True, null=True)
     rating = models.FloatField(_('rating'), blank=True, null=True)
-    type = models.CharField(_('type'), max_length=20)
-    created = models.DateTimeField(_('created'), auto_now_add=True)
-    modified = models.DateTimeField(_('modified'), auto_now=True)
+    type = models.CharField(_('type'), max_length=20, choices=FilmType.choices)
+
+    genres = models.ManyToManyField('Genre', through='GenreFilmWork')
+    persons = models.ManyToManyField('Person', through='PersonFilmWork')
 
     class Meta:
         db_table = 'content"."film_work'
@@ -71,6 +76,10 @@ class FilmWork(models.Model):
     def __str__(self):
         return self.title
 
+
+# ---------------------------
+# M2M ПРОМЕЖУТОЧНЫЕ ТАБЛИЦЫ
+# ---------------------------
 
 class GenreFilmWork(UUIDMixin):
     film_work = models.ForeignKey('FilmWork', on_delete=models.CASCADE)
@@ -84,7 +93,7 @@ class GenreFilmWork(UUIDMixin):
         constraints = [
             models.UniqueConstraint(
                 fields=['film_work', 'genre'],
-                name='genre_film_work_film_genre_idx'
+                name='genre_film_work_film_genre_idx',
             )
         ]
 
@@ -102,6 +111,6 @@ class PersonFilmWork(UUIDMixin):
         constraints = [
             models.UniqueConstraint(
                 fields=['film_work', 'person', 'role'],
-                name='person_film_work_film_person_role_idx'
+                name='person_film_work_film_person_role_idx',
             )
         ]

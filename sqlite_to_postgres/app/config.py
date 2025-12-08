@@ -1,9 +1,14 @@
-SQLITE_PATH = "sqlite_to_postgres/db.sqlite"
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SQLITE_PATH = os.getenv("SQLITE_PATH", "sqlite_to_postgres/db.sqlite")
 
 POSTGRES_DSN = {
-    "dbname": "movies_database",
-    "user": "app",
-    "password": "123qwe",
-    "host": "127.0.0.1",
-    "port": 5432,
+    "dbname": os.getenv("DB_NAME"),
+    "user": os.getenv("DB_USER"),
+    "password": os.getenv("DB_PASSWORD"),
+    "host": os.getenv("DB_HOST"),
+    "port": int(os.getenv("DB_PORT", 5432)),
 }
